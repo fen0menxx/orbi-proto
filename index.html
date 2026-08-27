@@ -115,6 +115,10 @@ h1{font:700 clamp(20px,3.4vw,28px)/1.25 "Unbounded","IBM Plex Sans",sans-serif;m
 .fbList{display:flex;flex-direction:column;gap:8px}
 .fbItem{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:13px}
 .fbItem .meta{font:500 11px/1 "IBM Plex Mono",monospace;color:var(--muted);margin-bottom:5px;display:block}
+details.card summary{cursor:pointer;font:500 12px/1 "IBM Plex Mono",monospace;color:var(--accent);letter-spacing:.04em}
+.kids{display:flex;flex-direction:column;gap:5px;margin-top:10px}
+.kidrow{display:flex;justify-content:space-between;font-size:13px}
+.kidrow span:last-child{color:var(--muted);font:400 12px/1.5 "IBM Plex Mono",monospace}
 </style>
 </head>
 <body>
@@ -179,23 +183,24 @@ child: {
         <p>Математика: <b>6 задач</b> на дроби (№ 209–214). Распознано с фото
         учебника, которое ты сделал после уроков. Подключён Дневник.ру — придёт само.</p></div>
       <div class="card"><span class="k">Как это работает</span>
-        <p>Реши, как обычно, <b>в тетради</b>. Черновик не выбрасывай — сфотографируй
-        обе страницы: по черновику видно, <i>как</i> ты думал.</p></div>
+        <p>Реши, как обычно, <b>в тетради</b> и сфотографируй страницу с решением.
+        Если решал на черновике — сфоткай и его <i>(необязательно)</i>: по нему
+        видно, где именно запутался.</p></div>
       <p class="mutedTxt">Решения ещё нет — фотографировать пока нечего.</p>`,
     next: [{t:"📷 Я решил — сфотографировать тетрадь", go:1}],
     engine: [
       E("HomeworkOrch","задание: фото учебника → мультимодальный разбор; e-дневник — опциональный источник"),
       E("StudentModel","прочитан срез: дроби fragile 0.48 — но прогнозов пока не показываем","gEv"),
-      E("Ingestion","ждёт две фотографии: чистовик + черновик"),
+      E("Ingestion","ждёт фото чистовика; черновик — опциональный бонус-сигнал"),
     ],
     hint:"Экран 1. Источник задания — дневник/учитель. Ребёнок решает на бумаге, движок смотрит и черновик."
   },
   { // 1
-    screen: `<h2>Фото: чистовик + черновик</h2>
+    screen: `<h2>Фото принято</h2>
       <div class="notebook">1) 2/3 + 1/6 = 5/6 ✓<br>2) 1/2 + 1/4 = 3/4 ✓<br>
       3) <span class="wr">3/4 + 1/6 = 4/10</span><br>4) 5/8 − 1/8 = 4/8 ✓<br>
       5) 1/3 + 1/3 = 2/3 ✓<br>6) 2/5 + 1/2 … <i>(этот угол размыт)</i></div>
-      <p class="mutedTxt">2 страницы приняты: решения + черновик. Разбираем…</p>`,
+      <p class="mutedTxt">Чистовик принят. Черновик тоже прислал — отлично, по нему видно ход мысли. Разбираем…</p>`,
     next: [{t:"Показать результат разбора", go:2}],
     engine: [
       E("Privacy Gate","фото приняты: consent ок, TTL 30 дней, в облако — только редактированное","gGate"),
@@ -447,12 +452,29 @@ teacher: {
         <p>Когда ошибка одна и та же у 12 из 26 — это сигнал про <b>тему</b>, а не про
         детей: «общий знаменатель» не сел с первого объяснения. Возможно, стоит
         вернуться к нему в классе.</p></div>
+      <details class="card"><summary>👥 Показать этих 12</summary>
+        <div class="kids">
+          <div class="kidrow"><span>Аня С.</span><span>числ.+знам. · навык 0.38</span></div>
+          <div class="kidrow"><span>Тимур Б.</span><span>числ.+знам. · 0.41</span></div>
+          <div class="kidrow"><span>Лера Д.</span><span>не привела к общему · 0.44</span></div>
+          <div class="kidrow"><span>Саша П.</span><span>числ.+знам. · 0.35</span></div>
+          <div class="kidrow"><span>Ваня Р.</span><span>числ.+знам. · 0.47</span></div>
+          <div class="kidrow"><span>Соня М.</span><span>числ.+знам. · 0.40</span></div>
+          <div class="kidrow"><span>Дима Л.</span><span>не привёл к общему · 0.52</span></div>
+          <div class="kidrow"><span>Катя Ж.</span><span>числ.+знам. · 0.33</span></div>
+          <div class="kidrow"><span>Артём Н.</span><span>числ.+знам. · 0.46</span></div>
+          <div class="kidrow"><span>Юля Т.</span><span>числ.+знам. · 0.39</span></div>
+          <div class="kidrow"><span>Глеб О.</span><span>числ.+знам. · 0.43</span></div>
+          <div class="kidrow"><span>Миша К.</span><span>числ.+знам. · 0.48</span></div>
+        </div>
+      </details>
       <p class="mutedTxt">Выберите, что делать — или не делайте ничего, это тоже решение.</p>`,
     next: [{t:"🧑‍🏫 Разобрать тему в классе завтра", go:4},
            {t:"Назначить тренировку этим 12", go:2, sec:true},
            {t:"Ничего не назначать", go:5, sec:true}],
     engine: [
       E("CohortInsight","паттерн 12/26 → сигнал о методике, не ярлыки детям","gGate"),
+      E("TeacherPlane","поимённый разбор виден только вам: это ваш класс (role-scoped)","gGate"),
       E("RecommendationPolicy","подготовил ДВА черновика: разбор в классе и тренировка"),
       E("AssignmentGov","без решения учителя движок сам НЕ назначит ничего","gGate"),
     ],
@@ -462,7 +484,7 @@ teacher: {
     screen: `<h2>Тренировка · черновик</h2>
       <p class="mutedTxt">Движок предзаполнил план по паттерну ошибки. Каждую строку
       можно изменить — здесь, в прототипе, они не редактируются.</p>
-      <div class="card"><span class="k">Что получат все 12 · изменить ✎</span>
+      <div class="card"><span class="k">Что получат выбранные (отмечены все 12 из списка) · изменить ✎</span>
         <p>2 задачи из учебника (№ 214, 215) — про общий знаменатель, 2 вечера.</p></div>
       <div class="card"><span class="k">Что движок добавит сам · изменить ✎</span>
         <p>До 2 задач за вечер по уровню каждого. Домашка удлинится не больше чем на 6 минут.</p></div>
