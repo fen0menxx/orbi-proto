@@ -1,0 +1,623 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Прототип OUR ENGINE</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#FAFAF7; --surface:#FFFFFF; --ink:#1C2330; --muted:#5A6474;
+  --line:#D9DCD3; --accent:#2B5BB7; --accent-soft:#E8EEFA;
+  --evidence:#1F7A56; --evidence-soft:#E4F2EB;
+  --gate:#A3690F; --gate-soft:#FBF0DA;
+  --danger:#B03A2E; --danger-soft:#F9E7E4;
+  --chip:#F1F2EC; --engine-bg:#10141B; --engine-ink:#C9D4E4;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#14181F; --surface:#1C222C; --ink:#E8EAEE; --muted:#98A1B0;
+    --line:#333B48; --accent:#7AA2E8; --accent-soft:#22304A;
+    --evidence:#5BBD93; --evidence-soft:#1D3A2E;
+    --gate:#D9A84E; --gate-soft:#3A2F17;
+    --danger:#E07B6F; --danger-soft:#40211D;
+    --chip:#242B36; --engine-bg:#0B0E13; --engine-ink:#C9D4E4;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#14181F; --surface:#1C222C; --ink:#E8EAEE; --muted:#98A1B0;
+  --line:#333B48; --accent:#7AA2E8; --accent-soft:#22304A;
+  --evidence:#5BBD93; --evidence-soft:#1D3A2E;
+  --gate:#D9A84E; --gate-soft:#3A2F17;
+  --danger:#E07B6F; --danger-soft:#40211D;
+  --chip:#242B36; --engine-bg:#0B0E13; --engine-ink:#C9D4E4;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.55 "IBM Plex Sans",system-ui,sans-serif}
+main{max-width:1000px;margin:0 auto;padding:32px 16px 64px;display:flex;flex-direction:column;gap:20px}
+h1{font:700 clamp(20px,3.4vw,28px)/1.25 "Unbounded","IBM Plex Sans",sans-serif;margin:0;text-wrap:balance}
+.sub{color:var(--muted);font-size:14px;max-width:70ch;margin:0}
+.eyebrow{font:500 11px/1 "IBM Plex Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tab{font:500 13px/1 "IBM Plex Sans",sans-serif;border:1px solid var(--line);background:var(--surface);
+  color:var(--ink);border-radius:20px;padding:10px 16px;cursor:pointer}
+.tab[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.tab:focus-visible,.btn:focus-visible,.opt:focus-visible,.engineToggle:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.stage{display:grid;grid-template-columns:minmax(300px,420px) 1fr;gap:20px;align-items:start}
+@media (max-width:760px){.stage{grid-template-columns:1fr}}
+.phone{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:18px 16px 16px;
+  box-shadow:0 8px 28px rgba(0,0,0,.07);display:flex;flex-direction:column;gap:12px;min-height:480px}
+.phone .status{display:flex;justify-content:space-between;font:500 11px/1 "IBM Plex Mono",monospace;color:var(--muted)}
+.dots{display:flex;gap:5px;justify-content:center}
+.dots i{width:7px;height:7px;border-radius:50%;background:var(--line)}
+.dots i.on{background:var(--accent)}
+.screen{flex:1;display:flex;flex-direction:column;gap:12px}
+.screen h2{font:600 17px/1.35 "IBM Plex Sans",sans-serif;margin:0;text-wrap:balance}
+.screen p{margin:0;font-size:14px}
+.mutedTxt{color:var(--muted)}
+.card{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--bg);display:flex;flex-direction:column;gap:6px}
+.card .k{font:500 10.5px/1 "IBM Plex Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.task{display:flex;align-items:center;gap:10px;font-size:14px}
+.task .m{font:500 12px/1 "IBM Plex Mono",monospace;border-radius:5px;padding:5px 7px;white-space:nowrap}
+.ok .m{background:var(--evidence-soft);color:var(--evidence)}
+.err .m{background:var(--danger-soft);color:var(--danger)}
+.rev .m{background:var(--gate-soft);color:var(--gate)}
+.math{font:500 16px/1.4 "IBM Plex Mono",monospace;background:var(--chip);border-radius:8px;padding:10px 12px}
+.math .wrong{color:var(--danger);text-decoration:underline wavy var(--danger) 1.5px}
+.btn{border:0;border-radius:10px;background:var(--accent);color:#fff;font:600 14px/1 "IBM Plex Sans",sans-serif;
+  padding:13px 16px;cursor:pointer;width:100%}
+.btn.sec{background:var(--surface);color:var(--ink);border:1px solid var(--line)}
+.btn.good{background:var(--evidence)}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:12px 14px;
+  font:500 14px/1.4 "IBM Plex Sans",sans-serif;color:var(--ink);cursor:pointer;text-align:left}
+.opt.right{border-color:var(--evidence);background:var(--evidence-soft)}
+.opt.wrongPick{border-color:var(--danger);background:var(--danger-soft)}
+.pill{display:inline-flex;align-items:center;gap:6px;font:500 11.5px/1 "IBM Plex Mono",monospace;
+  border-radius:20px;padding:6px 10px}
+.pill.g{background:var(--evidence-soft);color:var(--evidence)}
+.pill.w{background:var(--gate-soft);color:var(--gate)}
+.pill.b{background:var(--accent-soft);color:var(--accent)}
+.skill{display:flex;flex-direction:column;gap:4px}
+.skill .row{display:flex;justify-content:space-between;font-size:13px}
+.bar{height:7px;border-radius:4px;background:var(--chip);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--evidence);border-radius:4px;transition:width .6s ease}
+.bar.frag i{background:var(--gate)}
+.notebook{border:1.5px dashed var(--line);border-radius:12px;padding:14px;background:var(--surface);
+  font:500 15px/1.9 "IBM Plex Mono",monospace;transform:rotate(-.4deg)}
+.notebook .wr{color:var(--danger)}
+.footerNav{display:flex;gap:8px}
+.engine{background:var(--engine-bg);color:var(--engine-ink);border-radius:14px;padding:16px 18px;
+  font:400 13px/1.6 "IBM Plex Mono",monospace;display:flex;flex-direction:column;gap:10px;position:sticky;top:16px}
+.engine h3{margin:0;font:500 11px/1 "IBM Plex Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:#7A8AA5}
+.eline{display:grid;grid-template-columns:118px 1fr;gap:10px;border-left:2px solid #2A3547;padding-left:10px}
+.eline .mod{color:#8FB6FF;white-space:nowrap}
+.eline.gEv{border-left-color:#3E9F77}.eline.gEv .mod{color:#6FD0A6}
+.eline.gGate{border-left-color:#C9963B}.eline.gGate .mod{color:#E4BC6C}
+.eline.gOff{opacity:.45}
+.engineToggle{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;
+  font:500 12.5px/1 "IBM Plex Mono",monospace;padding:9px 12px;cursor:pointer;align-self:flex-start}
+.hint{font-size:12.5px;color:var(--muted)}
+@media (prefers-reduced-motion: reduce){.bar i{transition:none}}
+.fbBtn{border:1px dashed var(--line);background:var(--surface);color:var(--muted);border-radius:8px;
+  font:500 12.5px/1 "IBM Plex Sans",sans-serif;padding:9px 12px;cursor:pointer;width:100%}
+.fbForm{display:none;flex-direction:column;gap:8px;background:var(--surface);border:1px solid var(--line);
+  border-radius:10px;padding:14px}
+.fbForm.open{display:flex}
+.fbForm input,.fbForm textarea{font:400 14px/1.5 "IBM Plex Sans",sans-serif;color:var(--ink);
+  background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:9px 11px;width:100%}
+.fbForm textarea{min-height:70px;resize:vertical}
+.fbForm .row2{display:flex;gap:8px}
+.fbForm .row2 .btn{padding:10px 12px;font-size:13px}
+.fbMsg{font-size:12.5px;color:var(--evidence)}
+.fbMsg.err{color:var(--gate)}
+.fbList{display:flex;flex-direction:column;gap:8px}
+.fbItem{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:13px}
+.fbItem .meta{font:500 11px/1 "IBM Plex Mono",monospace;color:var(--muted);margin-bottom:5px;display:block}
+</style>
+</head>
+<body>
+<main>
+  <header style="display:flex;flex-direction:column;gap:8px">
+    <span class="eyebrow">OUR ENGINE · кликабельный прототип · данные фейковые</span>
+    <h1>Три пути по продукту</h1>
+    <p class="sub">Нажимайте кнопки — это walkthrough по заданным сценариям, без свободного ввода.
+    В сценарии ребёнка можно включить «изнанку»: что в этот момент делает движок.</p>
+  </header>
+
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" aria-selected="true" data-s="child">🧒 Ребёнок · вечер</button>
+    <button class="tab" role="tab" aria-selected="false" data-s="parent">👤 Родитель · итог</button>
+    <button class="tab" role="tab" aria-selected="false" data-s="teacher">🏫 Учитель · класс</button>
+  </div>
+
+  <div class="stage">
+    <div class="phone">
+      <div class="status"><span id="who">Миша, 5Б</span><span>21:04</span></div>
+      <div class="dots" id="dots"></div>
+      <div class="screen" id="screen"></div>
+      <div class="footerNav" id="nav"></div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <button class="engineToggle" id="engToggle" aria-pressed="true">⚙ изнанка движка: ВКЛ</button>
+      <div class="engine" id="engine"></div>
+      <p class="hint" id="stepHint"></p>
+      <button class="fbBtn" id="fbOpen">💬 Замечание к этому экрану</button>
+      <div class="fbForm" id="fbForm">
+        <input id="fbName" placeholder="Ваше имя" maxlength="40">
+        <textarea id="fbText" placeholder="Что не так или чего не хватает на этом экране?" maxlength="1000"></textarea>
+        <div class="row2">
+          <button class="btn" id="fbTg">📨 В Telegram</button>
+          <button class="btn sec" id="fbWa">WhatsApp</button>
+        </div>
+        <div class="row2">
+          <button class="btn sec" id="fbCopy">Скопировать</button>
+          <button class="btn sec" id="fbCancel">Отмена</button>
+        </div>
+        <span class="fbMsg" id="fbMsg"></span>
+      </div>
+      <div class="fbList" id="fbList"></div>
+    </div>
+  </div>
+</main>
+<script type="application/json" id="fbstore">[]</script>
+
+<script>
+let FEEDBACK = [];
+try{ FEEDBACK = JSON.parse(localStorage.getItem("orbi_fb")) || []; }catch(e){}
+
+const E = (mod, txt, cls="") => ({mod, txt, cls});
+
+const SCEN = {
+child: {
+  who: "Миша, 5Б",
+  steps: [
+  { // 0
+    screen: `<h2>Домашка на завтра</h2>
+      <div class="card"><span class="k">Задание · фото задания (или дневник, если подключён)</span>
+        <p>Математика: <b>6 задач</b> на дроби (№ 209–214). Распознано с фото
+        учебника, которое ты сделал после уроков. Подключён Дневник.ру — придёт само.</p></div>
+      <div class="card"><span class="k">Как это работает</span>
+        <p>Реши, как обычно, <b>в тетради</b>. Черновик не выбрасывай — сфотографируй
+        обе страницы: по черновику видно, <i>как</i> ты думал.</p></div>
+      <p class="mutedTxt">Решения ещё нет — фотографировать пока нечего.</p>`,
+    next: [{t:"📷 Я решил — сфотографировать тетрадь", go:1}],
+    engine: [
+      E("HomeworkOrch","задание: фото учебника → мультимодальный разбор; e-дневник — опциональный источник"),
+      E("StudentModel","прочитан срез: дроби fragile 0.48 — но прогнозов пока не показываем","gEv"),
+      E("Ingestion","ждёт две фотографии: чистовик + черновик"),
+    ],
+    hint:"Экран 1. Источник задания — дневник/учитель. Ребёнок решает на бумаге, движок смотрит и черновик."
+  },
+  { // 1
+    screen: `<h2>Фото: чистовик + черновик</h2>
+      <div class="notebook">1) 2/3 + 1/6 = 5/6 ✓<br>2) 1/2 + 1/4 = 3/4 ✓<br>
+      3) <span class="wr">3/4 + 1/6 = 4/10</span><br>4) 5/8 − 1/8 = 4/8 ✓<br>
+      5) 1/3 + 1/3 = 2/3 ✓<br>6) 2/5 + 1/2 … <i>(этот угол размыт)</i></div>
+      <p class="mutedTxt">2 страницы приняты: решения + черновик. Разбираем…</p>`,
+    next: [{t:"Показать результат разбора", go:2}],
+    engine: [
+      E("Privacy Gate","фото приняты: consent ок, TTL 30 дней, в облако — только редактированное","gGate"),
+      E("Layout/роли","печатное условие ≠ почерк ученика ≠ пометки; черновик привязан к задачам"),
+      E("PaddleOCR","страница читается, кроме правого нижнего угла (з.6)"),
+      E("StudentModel","НЕ тронут — распознавание не пишет знания","gEv"),
+    ],
+    hint:"Экран 2. Фото — сырьё. Никакой OCR не меняет модель ученика."
+  },
+  { // 2
+    screen: `<h2>Разбор: 6 задач</h2>
+      <div class="card">
+        <div class="task ok"><span class="m">✓ верно</span>Задачи 1, 2, 4, 5</div>
+        <div class="task err"><span class="m">✕ ошибка</span>Задача 3 — сложение дробей</div>
+        <div class="task rev"><span class="m">? не читается</span>Задача 6 — <b>фото размыто</b>, пересними этот угол</div>
+      </div>
+      <div class="card"><span class="k">До свободы</span><p><b>≈ 8 минут</b>: переснять з.6 + разобрать з.3.</p></div>`,
+    next: [{t:"📷 Переснять задачу 6", go:3}],
+    engine: [
+      E("Verifier","з.1–5: символьная проверка ответов → VERIFIED ×4, REJECTED ×1","gGate"),
+      E("Verifier","з.6: низкая уверенность РАСПОЗНАВАНИЯ (размытое фото, не ребёнок) → ABSTAIN","gGate"),
+      E("EvidenceEngine","закоммичены только верифицированные 4 ✓","gEv"),
+      E("Планировщик","прогноз «до свободы» ≈8 мин — теперь, когда видно фактическое состояние"),
+    ],
+    hint:"Экран 3. ABSTAIN — про качество фото, не про уверенность ребёнка. Прогноз появился после фото: до него нечего оценивать."
+  },
+  { // 3
+    screen: `<h2>Задача 6 — переснята ✓</h2>
+      <div class="math">2/5 + 1/2 = 4/10 + 5/10 = <b style="color:var(--evidence)">9/10</b></div>
+      <p><span class="pill g">✓ VERIFIED · теперь читается</span></p>
+      <p class="mutedTxt">Итого 5 из 6 верно. Осталась задача 3 — там есть чему научиться.</p>`,
+    next: [{t:"Разобраться с задачей 3", go:4}],
+    engine: [
+      E("Ingestion","новое фото угла страницы; старое размытое заменено"),
+      E("Verifier","з.6: VERIFIED — ответ ребёнка был верным с самого начала","gGate"),
+      E("EvidenceEngine","коммит 5-го ✓; ABSTAIN не наказал ребёнка за плохое фото","gEv"),
+    ],
+    hint:"Экран 4. «Переснять» — отдельный шаг с собственным результатом, не свалка с разбором ошибки."
+  },
+  { // 4
+    screen: `<h2>Задача 3</h2>
+      <div class="math">3/4 + 1/6 = <span class="wrong">4/10</span></div>
+      <p>Что-то не сходится. Посмотри в черновик — где именно?</p>
+      <p class="mutedTxt">Это шаг «подожди» — без подсказки. Иногда достаточно взглянуть свежим взглядом.</p>`,
+    next: [{t:"Я понял, сейчас исправлю", go:6},{t:"Не вижу ошибку — подскажи", go:5, sec:true}],
+    engine: [
+      E("TutorPolicy","лестница помощи, ступень 0: пауза, не подсказка"),
+      E("Answer Firewall","готовый ответ заблокирован для этого режима","gGate"),
+      E("Error Cause","по черновику: сложил числители и знаменатели (conf 0.83)"),
+    ],
+    hint:"Экран 5. Первая «помощь» — отсутствие помощи. Просьба о подсказке ничего не штрафует."
+  },
+  { // 5
+    screen: `<h2>Подсказка · ступень 1</h2>
+      <div class="math">3/4 + 1/6 = ?</div>
+      <p>Знаменатели <b>разные</b> — 4 и 6. Что нужно сделать, прежде чем складывать?</p>
+      <div class="opts" id="opts" data-ok="6"></div>`,
+    opts:[
+      {t:"Привести к общему знаменателю", r:1},
+      {t:"Сложить числители и знаменатели отдельно", r:0},
+      {t:"Перевернуть вторую дробь", r:0}],
+    next: [],
+    engine: [
+      E("TutorPolicy","ступень 1: ориентирующий вопрос, не bottom-out"),
+      E("LLM","озвучил вопрос — но выбрал его TutorPolicy, не LLM"),
+      E("EventStore","attempt#2, hint_depth=1 — попадёт в evidence с пометкой «с помощью»","gEv"),
+    ],
+    hint:"Экран 6. LLM — только речь. Решение о ступени принимает политика."
+  },
+  { // 6
+    screen: `<h2>Исправлено ✓</h2>
+      <div class="math">3/4 + 1/6 = 9/12 + 2/12 = <b style="color:var(--evidence)">11/12</b></div>
+      <p><span class="pill g">✓ VERIFIED · символьная проверка</span></p>
+      <p>Верно! Но это было с подсказкой — движок пока не считает, что ты умеешь сам.
+      Похожая задача без подсказок это докажет.</p>`,
+    next: [{t:"Давай похожую задачу", go:7},{t:"Не сейчас, устал", go:11, sec:true}],
+    engine: [
+      E("Verifier","символьная эквивалентность: VERIFIED","gGate"),
+      E("EvidenceEngine","коммит: correct=true, hint_depth=1 → assisted","gEv"),
+      E("StudentModel","mastery ↑, но independence НЕ растёт: успех с помощью","gEv"),
+      E("TutorPolicy","предложен independent transfer check — с правом отказаться"),
+    ],
+    hint:"Экран 7. У ребёнка есть «нет»: отказ — легальный путь со своими последствиями, не тупик."
+  },
+  { // 7
+    screen: `<h2>Проверка переноса</h2>
+      <div class="math">2/5 + 1/10 = ?</div>
+      <div class="opts" id="opts" data-ok="8" data-guess="10"></div>
+      <p class="mutedTxt">Без подсказок — просто попробуй. Неверный выбор тоже засчитывается.</p>`,
+    opts:[
+      {t:"5/10 = 1/2", r:1},
+      {t:"3/15", r:0},
+      {t:"3/10", r:0}],
+    next: [],
+    engine: [
+      E("TaskGraph","подобрана изоморфная задача: тот же навык, другие числа"),
+      E("Answer Firewall","режим transfer: подсказки выключены","gGate"),
+      E("BehavioralFeature","следит за паттерном ответов: время между кликами, перебор"),
+    ],
+    hint:"Экран 8. Каждый клик — событие. Перебор вариантов движок увидит."
+  },
+  { // 8 — чистый успех
+    screen: `<h2>Свободен! 🎉</h2>
+      <p><span class="pill g">✓ сам, с первой попытки</span></p>
+      <div class="card"><span class="k">Дроби · сложение</span>
+        <div class="skill"><div class="row"><span>было: хрупкий навык</span><span>0.48</span></div>
+        <div class="bar frag"><i style="width:48%"></i></div>
+        <div class="row"><span>стало: удерживается</span><b>0.71</b></div>
+        <div class="bar"><i style="width:71%"></i></div></div></div>
+      <div class="card"><span class="k">Вечер</span><p>21 минута · 6/6 задач · завтра: короткий повтор дробей (3 мин)</p></div>`,
+    next: [{t:"⟲ Пройти сценарий заново", go:0, sec:true}],
+    engine: [
+      E("Verifier","transfer: VERIFIED, hint_depth=0, попытка №1","gGate"),
+      E("EvidenceEngine","коммит independent evidence → retention: fragile→retained","gEv"),
+      E("DecisionTrace","весь вечер воспроизводим: события+версии политик"),
+      E("Планировщик","в план на завтра добавлен 3-мин повтор (кривая забывания)"),
+    ],
+    hint:"Экран 9а. Итог — не «молодец», а измеримый сдвиг навыка и план подкрепления."
+  },
+  { // 9 — отказался от переноса
+    screen: `<h2>Ок, на сегодня хватит</h2>
+      <p><span class="pill w">задача решена · с помощью</span></p>
+      <div class="card"><span class="k">Дроби · сложение</span>
+        <div class="skill"><div class="row"><span>навык пока: хрупкий</span><span>0.48 → 0.52</span></div>
+        <div class="bar frag"><i style="width:52%"></i></div></div>
+        <p class="mutedTxt">Подрос чуть-чуть: успех был с подсказкой.</p></div>
+      <div class="card"><span class="k">Завтра</span><p>Похожая задача — <b>первой</b>, пока свежо.
+      Родителю уйдёт честный итог: «закрыл с помощью, проверка завтра».</p></div>`,
+    next: [{t:"⟲ Пройти сценарий заново", go:0, sec:true}],
+    engine: [
+      E("EvidenceEngine","assisted-evidence закоммичен; independent — НЕ создан","gEv"),
+      E("StudentModel","retention остаётся fragile; independence без изменений","gEv"),
+      E("Планировщик","transfer-check перенесён в завтрашний план, приоритет высокий"),
+      E("BehavioralFeature","зафиксировано declined_early: сигналов усталости не было — но «нет» есть «нет»"),
+    ],
+    hint:"Экран 9б. «Нет» ребёнка не ломает систему: движок честно фиксирует, чего доказано не было."
+  },
+  { // 10 — перебор вариантов
+    screen: `<h2>Верно… но похоже на перебор 🙂</h2>
+      <p><span class="pill w">2 неверных клика за 4 секунды до верного</span></p>
+      <p>Ответ правильный, но движок не уверен, что это понимание, а не удача.
+      Поэтому — не засчитано как «сам».</p>
+      <div class="card"><span class="k">Дроби · сложение</span>
+        <div class="skill"><div class="row"><span>навык пока: хрупкий</span><span>0.48 → 0.53</span></div>
+        <div class="bar frag"><i style="width:53%"></i></div></div></div>
+      <div class="card"><span class="k">Завтра</span><p>Та же проверка, но <b>с вводом решения</b>,
+      а не с вариантами — перебором её не пройти.</p></div>`,
+    next: [{t:"⟲ Пройти сценарий заново", go:0, sec:true}],
+    engine: [
+      E("BehavioralFeature","паттерн rapid-guessing: 3 клика/4 сек → сигнал в evidence"),
+      E("Verifier","ответ верен, но independence-claim ОТКЛОНЁН: guessing","gGate"),
+      E("EvidenceEngine","коммит: correct=true, independent=false, guess_flag=true","gEv"),
+      E("TaskGraph","завтра — формат со свободным вводом: перебор не работает"),
+    ],
+    hint:"Экран 9в. Перебор — не обман системы, а честный сигнал: формат проверки завтра станет строже."
+  },
+  { // 11 — «устал», но сигналы против
+    screen: `<h2>Уже устал? 🙂</h2>
+      <p>Мы начали <b>9 минут назад</b>, темп у тебя бодрый, ошибок мало.
+      Но решать тебе — я не заставляю.</p>
+      <div class="card"><span class="k">Предложение</span>
+        <p>Одна короткая задача — и я отстану до завтра. Или перерыв 3 минуты,
+        а потом она же.</p></div>`,
+    next: [{t:"Ок, одну задачу — и всё", go:7},
+           {t:"☕ Перерыв 3 минуты", go:12, sec:true},
+           {t:"Всё равно закончить", go:9, sec:true}],
+    engine: [
+      E("SessionPolicy","проверка заявки «устал»: сессия 9 мин, 21:13, бюджет не исчерпан — сигналы ПРОТИВ"),
+      E("BehavioralFeature","темп и паузы в норме, ошибки не растут: усталость не подтверждена"),
+      E("Autonomy","отказ НЕ блокируем: принуждение демотивирует (TEPSI) — только мягкий вызов","gGate"),
+    ],
+    hint:"Экран 10. Кнопка «устал» контекстная: движок сверяет заявку с сигналами, но последнее слово — у ребёнка."
+  },
+  { // 12 — перерыв
+    screen: `<h2>Перерыв · 3:00 ☕</h2>
+      <p>Встань, попей воды, посмотри в окно. Экран подождёт — таймер тикает сам.</p>
+      <p class="mutedTxt">Задача никуда не денется: после перерыва — та же одна, короткая.</p>`,
+    next: [{t:"Я вернулся — давай задачу", go:7}],
+    engine: [
+      E("SessionPolicy","break policy: пауза вместо конца сессии — вечер не растягивается"),
+      E("EventStore","break_started/break_ended — контекст для будущих оценок темпа","gEv"),
+    ],
+    hint:"Экран 11. Перерыв — легальный инструмент, а не поражение: часто после него перенос решается сам."
+  }]
+},
+parent: {
+  who: "Мама Миши",
+  steps: [
+  {
+    screen: `<h2>Итог вечера · 21:26</h2>
+      <div class="card"><span class="k">Миша · математика</span>
+        <p><b>Сделано.</b> 21 минута · 6 из 6 задач.</p>
+        <p><span class="pill w">1 пробел: сложение дробей — уже закрыт сам</span></p></div>
+      <p class="mutedTxt">Это всё, что вам нужно знать. Вмешательство не требуется.</p>`,
+    next: [{t:"Подробнее", go:1},{t:"Ок, понятно", go:2, sec:true}],
+    engine: [
+      E("ParentControlPlane","агрегат вечера; сырые фото/диалоги родителю не показываются","gGate"),
+      E("Метрика","цель продукта: минуты вмешательства родителя ↓"),
+    ],
+    hint:"Родитель получает 3 строки, а не ленту активности."
+  },
+  {
+    screen: `<h2>Подробнее</h2>
+      <div class="card"><span class="k">Где была трудность</span>
+        <p>Дроби с разными знаменателями: 1 ошибка → 1 подсказка → решил похожую сам.</p></div>
+      <div class="card"><span class="k">Динамика недели</span>
+        <div class="skill"><div class="row"><span>Дроби</span><span>0.48 → 0.71</span></div>
+        <div class="bar"><i style="width:71%"></i></div>
+        <div class="row"><span>Ср. время домашки</span><span>31 → 21 мин</span></div></div></div>
+      <div class="card"><span class="k">Что сделать вам</span><p>Ничего. Если хотите — спросите завтра, как складывать дроби с разными знаменателями: пересказ закрепляет.</p></div>`,
+    next: [{t:"← Назад к итогу", go:0, sec:true}],
+    engine: [
+      E("CohortInsight","НЕ здесь: классовые агрегаты родителю не выдаются","gGate"),
+      E("StudentModel","read-only срез, числа вместо прилагательных","gEv"),
+    ],
+    hint:"Числа вместо «стал лучше стараться». Совет — одно конкретное действие."
+  },
+  {
+    screen: `<h2>До завтра 👋</h2>
+      <p>Следующее уведомление — завтра после домашки. Если вечер пойдёт плохо
+      (застрял &gt; 15 мин) — придёт раньше.</p>
+      <p class="mutedTxt">Настроить порог уведомлений можно в профиле.</p>`,
+    next: [{t:"⟲ Заново", go:0, sec:true}],
+    engine: [ E("SafetyPolicy","эскалация родителю — только по порогам, не по каждому чиху","gGate") ],
+    hint:"Sparse-уведомления: тишина — это хорошая новость."
+  }]
+},
+teacher: {
+  who: "Е. В., математика 5Б",
+  steps: [
+  {
+    screen: `<h2>Класс 5Б · неделя</h2>
+      <div class="card"><span class="k">Домашка вчера</span><p>24 из 26 сдали · медиана 23 мин</p></div>
+      <div class="card"><span class="k">⚠ Повторяющаяся ошибка</span>
+        <p><b>12 учеников</b>: при сложении дробей складывают числители и знаменатели
+        (3/4 + 1/6 = 4/10).</p>
+        <p class="mutedTxt">Провенанс: 31 работа за 2 недели, уверенность высокая.</p></div>`,
+    next: [{t:"Разобрать ошибку", go:1}],
+    engine: [
+      E("CohortInsight","паттерн класса; ярлык НЕ навешивается на ученика","gGate"),
+      E("Misconception","гипотеза причины: не сформирован общий знаменатель"),
+    ],
+    hint:"Учитель видит паттерн класса с доказательствами, не «класс слабый»."
+  },
+  {
+    screen: `<h2>Ошибка: дроби</h2>
+      <div class="math">3/4 + 1/6 = <span class="wrong">4/10</span> · так решили 12 из 26</div>
+      <div class="card"><span class="k">Почему у половины класса?</span>
+        <p>Когда ошибка одна и та же у 12 из 26 — это сигнал про <b>тему</b>, а не про
+        детей: «общий знаменатель» не сел с первого объяснения. Возможно, стоит
+        вернуться к нему в классе.</p></div>
+      <p class="mutedTxt">Выберите, что делать — или не делайте ничего, это тоже решение.</p>`,
+    next: [{t:"🧑‍🏫 Разобрать тему в классе завтра", go:4},
+           {t:"Назначить тренировку этим 12", go:2, sec:true},
+           {t:"Ничего не назначать", go:5, sec:true}],
+    engine: [
+      E("CohortInsight","паттерн 12/26 → сигнал о методике, не ярлыки детям","gGate"),
+      E("RecommendationPolicy","подготовил ДВА черновика: разбор в классе и тренировка"),
+      E("AssignmentGov","без решения учителя движок сам НЕ назначит ничего","gGate"),
+    ],
+    hint:"Массовая ошибка — вопрос к объяснению темы. Движок не судит учителя, но даёт ему увидеть это первым."
+  },
+  {
+    screen: `<h2>Тренировка · черновик</h2>
+      <p class="mutedTxt">Движок предзаполнил план по паттерну ошибки. Каждую строку
+      можно изменить — здесь, в прототипе, они не редактируются.</p>
+      <div class="card"><span class="k">Что получат все 12 · изменить ✎</span>
+        <p>2 задачи из учебника (№ 214, 215) — про общий знаменатель, 2 вечера.</p></div>
+      <div class="card"><span class="k">Что движок добавит сам · изменить ✎</span>
+        <p>До 2 задач за вечер по уровню каждого. Домашка удлинится не больше чем на 6 минут.</p></div>
+      <div class="card"><span class="k">Чего движку нельзя · изменить ✎</span>
+        <p>Не показывать готовый разбор. Не объяснять математику нейросетью —
+        только ваши материалы и учебник.</p></div>`,
+    next: [{t:"✓ Назначить 12 ученикам", go:3},{t:"← Назад", go:1, sec:true}],
+    engine: [
+      E("AssignmentGov","черновик конверта: обязательная часть + рамки адаптива","gGate"),
+      E("Приоритет","конверт учителя ВЫШЕ планировщика (D1): рамку движок не нарушит","gGate"),
+      E("CapabilityReg","GenAI-объяснения математики выключены политикой"),
+    ],
+    hint:"Черновик заполняет движок, редактирует и утверждает — человек. До «Назначить» ничего не происходит."
+  },
+  {
+    screen: `<h2>Назначено ✓</h2>
+      <p><span class="pill b">12 планов обновлены</span></p>
+      <div class="card"><span class="k">Что произойдёт</span>
+        <p>Сегодня вечером блок появится в домашке этих 12. Планировщик уместил его,
+        не превысив потолок нагрузки — у троих подвинулся необязательный повтор.</p></div>
+      <div class="card"><span class="k">Через неделю</span>
+        <p>Отчёт: у скольких ошибка ушла на самостоятельном переносе. Если почти
+        ни у кого — движок предложит вернуться к разбору в классе.</p></div>`,
+    next: [{t:"⟲ Заново", go:0, sec:true}],
+    engine: [
+      E("Планировщик","re-plan 12 планов внутри конверта; hard-ограничения соблюдены"),
+      E("StudentModel","назначение ничего не пишет в mastery — только будущие evidence","gEv"),
+      E("DecisionTrace","кто/что/почему назначил — в аудите"),
+    ],
+    hint:"Назначение — не оценка. Знания изменятся только от реальных решений детей."
+  },
+  {
+    screen: `<h2>Разбор в классе · материалы</h2>
+      <p class="mutedTxt">Домашка детей не меняется. Движок собрал вам материал к уроку:</p>
+      <div class="card"><span class="k">3 типичных решения из работ</span>
+        <p>Анонимно: как именно класс складывает числители и знаменатели — удобно показать у доски.</p></div>
+      <div class="card"><span class="k">С чего начать</span>
+        <p>Гипотеза движка: не сформирован шаг «привести к общему знаменателю».
+        Подобраны 2 контрпримера, где «сложить всё подряд» очевидно ломается (1/2 + 1/2).</p></div>
+      <div class="card"><span class="k">Через неделю</span>
+        <p>Сравнение: ушла ли ошибка после вашего объяснения — без всякой тренировки.</p></div>`,
+    next: [{t:"⟲ Заново", go:0, sec:true}],
+    engine: [
+      E("CohortInsight","примеры обезличены; согласия и privacy-политика соблюдены","gGate"),
+      E("ContentGov","материалы — из ваших источников и учебника, не GenAI-фантазии"),
+      E("StudentModel","ничего не назначено и не записано — урок ведёт человек","gEv"),
+    ],
+    hint:"Ветка «дело в объяснении»: движок помогает учителю провести урок, а не заменяет его тренажёром."
+  },
+  {
+    screen: `<h2>Ничего не назначено</h2>
+      <p><span class="pill w">движок сам не вмешается</span></p>
+      <div class="card"><span class="k">Что это значит</span>
+        <p>Дети получат обычную домашку по программе. Никаких «тайных» тренировок
+        движок не добавит — без вашего решения он только наблюдает.</p></div>
+      <div class="card"><span class="k">Что останется</span>
+        <p>Инсайт про 12/26 сохранится. Если через неделю ошибка всё ещё
+        массовая — напомним один раз, без давления.</p></div>`,
+    next: [{t:"⟲ Заново", go:0, sec:true}],
+    engine: [
+      E("AssignmentGov","решение «не назначать» зафиксировано — это тоже решение","gGate"),
+      E("StudentModel","ничего не изменилось: наблюдение продолжается","gEv"),
+      E("DecisionTrace","отказ от интервенции — в аудите, с датой"),
+    ],
+    hint:"«Нет» учителя — полноценный исход: движок не обходит человека и не назначает исподтишка."
+  }]
+}
+};
+
+let cur = "child", step = 0, engineOn = true, guessed = false;
+const $ = id => document.getElementById(id);
+
+function render(){
+  const sc = SCEN[cur], st = sc.steps[step];
+  $("who").textContent = sc.who;
+  $("dots").innerHTML = sc.steps.map((_,i)=>`<i class="${i===step?'on':''}"></i>`).join("");
+  $("screen").innerHTML = st.screen;
+  $("nav").innerHTML = st.next.map((n,i)=>
+    `<button class="btn ${n.sec?'sec':''}" data-go="${n.go}">${n.t}</button>`).join("");
+  $("engine").style.display = engineOn ? "flex" : "none";
+  $("engine").innerHTML = "<h3>⚙ Что делает движок</h3>" + st.engine.map(e=>
+    `<div class="eline ${e.cls}"><span class="mod">${e.mod}</span><span>${e.txt}</span></div>`).join("");
+  $("stepHint").textContent = st.hint || "";
+  document.querySelectorAll("#nav .btn").forEach(b=>
+    b.onclick = ()=>{ step = +b.dataset.go; if(step===0) guessed=false; render(); });
+  const opts = $("opts");
+  if(opts && st.opts){
+    guessed = false;
+    opts.innerHTML = st.opts.map(o=>`<button class="opt" data-r="${o.r}">${o.t}</button>`).join("");
+    const okGo = +opts.dataset.ok, guessGo = opts.dataset.guess ? +opts.dataset.guess : null;
+    opts.querySelectorAll(".opt").forEach(o=>{
+      o.onclick = ()=>{
+        if(o.dataset.r==="1"){
+          o.classList.add("right");
+          const dest = (guessed && guessGo!==null) ? guessGo : okGo;
+          setTimeout(()=>{ step = dest; render(); }, 550);
+        } else { guessed = true; o.classList.add("wrongPick"); o.disabled = true; }
+      };
+    });
+  }
+}
+document.querySelectorAll(".tab").forEach(t=>{
+  t.onclick = ()=>{
+    document.querySelectorAll(".tab").forEach(x=>x.setAttribute("aria-selected","false"));
+    t.setAttribute("aria-selected","true");
+    cur = t.dataset.s; step = 0; guessed = false; render(); renderFb();
+  };
+});
+$("engToggle").onclick = ()=>{
+  engineOn = !engineOn;
+  $("engToggle").textContent = "⚙ изнанка движка: " + (engineOn?"ВКЛ":"ВЫКЛ");
+  $("engToggle").setAttribute("aria-pressed", String(engineOn));
+  render();
+};
+
+// ---- Обратная связь: Telegram / WhatsApp / буфер (без каких-либо аккаунтов) ----
+const SCN_NAME = {child:"Ребёнок", parent:"Родитель", teacher:"Учитель"};
+function renderFb(){
+  const list = FEEDBACK.filter(f=>f.sc===cur);
+  $("fbList").innerHTML = list.slice().reverse().map(f=>
+    `<div class="fbItem"><span class="meta">${esc(f.name)} · ${SCN_NAME[f.sc]} · экран ${f.step+1} · ${f.ts}</span>${esc(f.text)}</div>`).join("");
+}
+function esc(s){ return String(s).replace(/[<>&"]/g, c=>({"<":"&lt;",">":"&gt;","&":"&amp;",'"':"&quot;"}[c])); }
+function fbEntry(){
+  const name = $("fbName").value.trim() || "Аноним";
+  const text = $("fbText").value.trim();
+  if(!text){ const m=$("fbMsg"); m.className="fbMsg err"; m.textContent="Напишите замечание."; return null; }
+  return {sc:cur, step, name, text,
+    ts:new Date().toLocaleString("ru-RU",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})};
+}
+function fbSave(e){
+  FEEDBACK.push(e);
+  try{ localStorage.setItem("orbi_fb", JSON.stringify(FEEDBACK)); }catch(err){}
+  renderFb(); $("fbText").value="";
+}
+function fbText(e){ return `[Прототип OUR ENGINE · ${SCN_NAME[e.sc]} · экран ${e.step+1}]\n${e.name}: ${e.text}`; }
+$("fbOpen").onclick = ()=>{ $("fbForm").classList.add("open"); $("fbMsg").textContent=""; $("fbText").focus(); };
+$("fbCancel").onclick = ()=>{ $("fbForm").classList.remove("open"); };
+$("fbTg").onclick = ()=>{
+  const e = fbEntry(); if(!e) return; fbSave(e);
+  window.open("https://t.me/share/url?url="+encodeURIComponent(location.href)+"&text="+encodeURIComponent(fbText(e)), "_blank");
+  const m=$("fbMsg"); m.className="fbMsg"; m.textContent="Откроется Telegram — выберите чат с Романом и отправьте.";
+};
+$("fbWa").onclick = ()=>{
+  const e = fbEntry(); if(!e) return; fbSave(e);
+  window.open("https://wa.me/?text="+encodeURIComponent(fbText(e)+"\n"+location.href), "_blank");
+  const m=$("fbMsg"); m.className="fbMsg"; m.textContent="Откроется WhatsApp — выберите чат и отправьте.";
+};
+$("fbCopy").onclick = async ()=>{
+  const e = fbEntry(); if(!e) return; fbSave(e);
+  try{ await navigator.clipboard.writeText(fbText(e)); }catch(err){}
+  const m=$("fbMsg"); m.className="fbMsg"; m.textContent="Скопировано — отправьте Роману любым способом.";
+};
+render();
+renderFb();
+</script>
+</body>
+</html>
